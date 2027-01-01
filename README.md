@@ -51,11 +51,12 @@
 
 - **DDD 四层 + 依赖方向机器强制**：domain / application / infrastructure / web 四层与跨上下文调用规则由 ArchUnit 守护测试（`ArchitectureGuardTest`，G1~G9）持续校验——分层被破坏、鉴权声明被漏写、管理端角色判定被摘除，测试即红；
 - **安全基线**：敏感信息明文一律 AES-GCM 加密存储 + HMAC 哈希等值查询；Markdown 渲染唯一出口 + 6 个 XSS 回归用例；生产 profile 启动即校验（`ProductionSafetyGuard`：密钥全覆盖、开发开关写死合规值，漏配进程起不来）；
-- **API 契约**：统一 `ApiResponse` / `ApiError` 外壳、错误码分段（1xxx~5xxx），OpenAPI 快照逐轮归档（当前 40 端点 / 35 路径，见 [接口契约](docs/设计/接口契约/README.md)）。
+- **API 契约**：统一 `ApiResponse` / `ApiError` 外壳、错误码分段（1xxx~5xxx），OpenAPI 快照逐轮归档（当前 90 个操作 / 77 条路径，见 [接口契约](docs/设计/接口契约/README.md)）；
+- **依赖安全**：`deps-ci` 每周一 09:00（北京时间）用 OSV 公共库扫描 Maven 运行时依赖与 npm 全量包，出现 CRITICAL 即失败并归档报告；依赖变更（`pom.xml` / `package-lock.json`）与 PR 同样触发。
 
 ## 快速开始
 
-环境要求：**JDK 21**、**Node.js 18+**、**MySQL 8**、**Redis 7**。
+环境要求：**JDK 21**、**Node.js 22**（Vite 7 要求 ≥20.19）、**MySQL 8**、**Redis 7**。
 
 **后端**（默认端口 8088）：
 
@@ -84,8 +85,8 @@ npm run dev
 ## 测试
 
 ```bash
-cd backend && mvn verify      # 354 个单测全绿：含 ArchUnit 架构守护（G1~G9）与 Markdown XSS 回归
-cd frontend && npm run build
+cd backend && mvn verify      # 1010 个用例全绿（默认 23 例集成测试 SKIPPED）：含 ArchUnit 架构守护（G1~G9）与 Markdown XSS 回归
+cd frontend && npm run lint && npm run build && npm run typecheck
 ```
 
 联调冒烟路径：注册（学籍核验 → 邮箱验证码）→ 登录 → 首页 → 进版块 → 发帖（Markdown + 代码块）→ 详情页回帖 / 引用 / 采纳 → 点赞收藏 → 搜索 → 通知中心。
@@ -118,5 +119,5 @@ Campus-Link/                  # 单一 git 仓库（monorepo），默认分支 m
 ├── backend/                  # Spring Boot 服务端（Flyway 迁移、module/* DDD 四层、架构守护测试）
 ├── frontend/                 # Vue 3 Web 前端（设计令牌层 + Tailwind v4 工具层）
 ├── docs/                     # 全流程项目文档（需求 / 设计 / 开发 / 评审 / 变更日志）
-└── .github/workflows/        # CI：backend-ci（mvn verify）/ frontend-ci（npm run build）
+└── .github/workflows/        # CI：backend-ci / frontend-ci / docs-ci / deps-ci（每周依赖漏洞扫描）/ secret-scan
 ```
