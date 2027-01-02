@@ -1,11 +1,11 @@
 # Campus-Link
 
-[![backend-ci](https://github.com/ChangjunZheng/Campus-Link/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/ChangjunZheng/Campus-Link/actions/workflows/backend-ci.yml)
-[![frontend-ci](https://github.com/ChangjunZheng/Campus-Link/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/ChangjunZheng/Campus-Link/actions/workflows/frontend-ci.yml)
+[![backend-ci](https://github.com/changjun-zheng/Campus-Link/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/changjun-zheng/Campus-Link/actions/workflows/backend-ci.yml)
+[![frontend-ci](https://github.com/changjun-zheng/Campus-Link/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/changjun-zheng/Campus-Link/actions/workflows/frontend-ci.yml)
 
 面向**重庆工程学院计算机专业学生**的垂直交流论坛：**问有所答、学有同伴、求职有路**。
 
-这是一个按企业研发流程（BRD → PRD → 设计 → 开发 → 测试 → 发布 → 运维）推进的课程实践项目：单人开发 + AI 协作，全流程文档化——从商业需求到接口契约、从架构决策记录到逐条变更台账，都在 [`docs/`](docs/README.md) 里可追溯。
+这是一个按企业研发流程（BRD → PRD → 设计 → 开发 → 测试 → 发布 → 运维）推进的课程实践项目：单人开发 + AI 协作。公开仓库只保留源码、测试、构建配置与必要说明，设计文档与变更记录在本地维护。
 
 ## 功能特性
 
@@ -51,7 +51,7 @@
 
 - **DDD 四层 + 依赖方向机器强制**：domain / application / infrastructure / web 四层与跨上下文调用规则由 ArchUnit 守护测试（`ArchitectureGuardTest`，G1~G9）持续校验——分层被破坏、鉴权声明被漏写、管理端角色判定被摘除，测试即红；
 - **安全基线**：敏感信息明文一律 AES-GCM 加密存储 + HMAC 哈希等值查询；Markdown 渲染唯一出口 + 6 个 XSS 回归用例；生产 profile 启动即校验（`ProductionSafetyGuard`：密钥全覆盖、开发开关写死合规值，漏配进程起不来）；
-- **API 契约**：统一 `ApiResponse` / `ApiError` 外壳、错误码分段（1xxx~5xxx），OpenAPI 快照逐轮归档（当前 90 个操作 / 77 条路径，见 [接口契约](docs/设计/接口契约/README.md)）；
+- **API 契约**：统一 `ApiResponse` / `ApiError` 外壳、错误码分段（1xxx~5xxx），OpenAPI 快照逐轮归档（当前 90 个操作 / 77 条路径，见 [`contract/openapi.json`](contract/openapi.json)）；
 - **依赖安全**：`deps-ci` 每周一 09:00（北京时间）用 OSV 公共库扫描 Maven 运行时依赖与 npm 全量包，出现 CRITICAL 即失败并归档报告；依赖变更（`pom.xml` / `package-lock.json`）与 PR 同样触发。
 
 ## 快速开始
@@ -79,7 +79,7 @@ npm run dev
 **本地开发便利**（仅限开发环境，生产由启动守卫强制关闭）：
 
 - 邮箱验证码固定为 `123456`（`campuslink.captcha.fixed-code`，启动时打 WARN）；
-- 学籍核验可开旁路 `campuslink.roster.bypass=true`（默认开）配合内置测试名册（学号 9 位数字）；45 个合成测试账号见 [开发测试账号清单](docs/开发/开发测试账号清单.md)；
+- 学籍核验可开旁路 `campuslink.roster.bypass=true`（默认开）配合内置测试名册（学号 9 位数字）；另内置 45 个合成测试账号用于本地联调；
 - 以 `prod` profile 启动时上述开关被强制为合规值、五个凭据环境变量缺一不可，漏配即启动失败。
 
 ## 测试
@@ -91,16 +91,9 @@ cd frontend && npm run lint && npm run build && npm run typecheck
 
 联调冒烟路径：注册（学籍核验 → 邮箱验证码）→ 登录 → 首页 → 进版块 → 发帖（Markdown + 代码块）→ 详情页回帖 / 引用 / 采纳 → 点赞收藏 → 搜索 → 通知中心。
 
-## 文档导航
+## 接口契约
 
-全部文档在 [`docs/`](docs/README.md)（[文档中心](docs/README.md)为索引与版本登记处），重点入口：
-
-| 类别 | 文档 |
-|------|------|
-| 进度总览 | [进度驾驶舱](docs/进度驾驶舱.html)（浏览器打开）· [下一步行动](docs/下一步行动.md) · [变更台账](docs/变更日志/变更台账.md)（CR-001 起逐条登记） |
-| 需求与流程 | [产品需求文档](docs/需求/产品需求文档.md) · [研发流程手册](docs/流程手册.md) · [流程偏离记录](docs/流程偏离记录.md) |
-| 设计 | [技术方案](docs/设计/技术方案.md)（ADR-001~012）· [接口契约快照](docs/设计/接口契约/README.md) · [UI 规范](docs/设计/UI规范/界面规范.md) |
-| 开发 | Sprint 计划与增量设计（`docs/开发/`）· 各变更实施方案（`docs/开发/实施方案/`）· [AGENTS.md](AGENTS.md)（AI 协作约定） |
+[`contract/openapi.json`](contract/openapi.json) 是 OpenAPI 契约的归档快照，也是 `backend` 契约测试的唯一事实源：`OpenApiSnapshotOperationsTest` 校验操作集与鉴权标记，`OpenApiSnapshotEqualityTest` 校验真实 `/api/docs` 输出与快照的字段级语义一致。
 
 ## 项目进展
 
@@ -110,14 +103,12 @@ cd frontend && npm run lint && npm run build && npm run typecheck
 - ✅ 治理主线：机审网关、举报与工单闭环、内容处置、封禁、注销冷静期、管理后台、标签闭环、引用回复、关注 Feed、阅读数与封面图
 - ⏳ 进行中 / 待办：真实机审服务商接入、真实学籍名册导入与关旁路回归、提测门工程项（JaCoCo 覆盖率 / CI 静态扫描 / 集成测试）、隐私政策与部署形态决策
 
-逐条状态以[变更台账](docs/变更日志/变更台账.md) §1 与[进度驾驶舱](docs/进度驾驶舱.html)为准，本节不重复。
-
 ## 仓库结构
 
 ```
 Campus-Link/                  # 单一 git 仓库（monorepo），默认分支 main
 ├── backend/                  # Spring Boot 服务端（Flyway 迁移、module/* DDD 四层、架构守护测试）
 ├── frontend/                 # Vue 3 Web 前端（设计令牌层 + Tailwind v4 工具层）
-├── docs/                     # 全流程项目文档（需求 / 设计 / 开发 / 评审 / 变更日志）
-└── .github/workflows/        # CI：backend-ci / frontend-ci / docs-ci / deps-ci（每周依赖漏洞扫描）/ secret-scan
+├── contract/                 # OpenAPI 契约归档快照（契约测试唯一事实源）
+└── .github/workflows/        # CI：backend-ci / frontend-ci / deps-ci（每周依赖漏洞扫描）/ secret-scan
 ```

@@ -58,7 +58,7 @@ import java.time.Duration;
 })
 class OpenApiSnapshotEqualityTest {
 
-    private static final String SNAPSHOT_DEFAULT = "../docs/设计/接口契约/openapi.json";
+    private static final String SNAPSHOT_DEFAULT = "../contract/openapi.json";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     @LocalServerPort
@@ -80,8 +80,7 @@ class OpenApiSnapshotEqualityTest {
                     + "第一处差异：" + firstDiff
                     + "；规模 实时=路径" + count(live, "paths") + "/操作" + operations(live)
                     + "，归档=路径" + count(archived, "paths") + "/操作" + operations(archived)
-                    + "。按 AGENTS「测试约定」：起后端按契约 README §2 命令重抓 docs/设计/接口契约/openapi.json "
-                    + "并同步技术方案 §5 与该 README。");
+                    + "。起后端重新抓取 contract/openapi.json 并同步错误码清单。");
         }
 
         Assertions.assertTrue(operations(live) >= 40, "抓到的文档规模异常小，宁可信其坏：" + operations(live));

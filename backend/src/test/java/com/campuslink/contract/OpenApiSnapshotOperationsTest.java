@@ -55,8 +55,8 @@ import java.util.TreeSet;
  */
 class OpenApiSnapshotOperationsTest {
 
-    /** 快照只有一个事实源：docs/ 下那份归档。**刻意不复制进 src/test/resources**——两处存一份必然漂移。 */
-    private static final String SNAPSHOT_DEFAULT = "../docs/设计/接口契约/openapi.json";
+    /** 快照只有一个事实源：仓库根的 contract/openapi.json。**刻意不复制进 src/test/resources**——两处存一份必然漂移。 */
+    private static final String SNAPSHOT_DEFAULT = "../contract/openapi.json";
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -72,8 +72,8 @@ class OpenApiSnapshotOperationsTest {
         onlyInSnapshot.removeAll(fromCode.keySet());
 
         Assertions.assertTrue(onlyInCode.isEmpty(),
-                () -> "代码里有 " + onlyInCode.size() + " 个映射方法不在归档快照里 —— **契约已变，按 AGENTS「测试约定」"
-                        + "起后端重抓 docs/设计/接口契约/openapi.json 并同步技术方案 §5 与本行报错清单**：" + onlyInCode);
+                () -> "代码里有 " + onlyInCode.size() + " 个映射方法不在归档快照里 —— **契约已变，按测试约定"
+                        + "起后端重抓 contract/openapi.json 并同步错误码清单**：" + onlyInCode);
         Assertions.assertTrue(onlyInSnapshot.isEmpty(),
                 () -> "归档快照里有 " + onlyInSnapshot.size() + " 个操作在代码里找不到（端点被删/改名却没重抓快照）：" + onlyInSnapshot);
 
@@ -119,7 +119,7 @@ class OpenApiSnapshotOperationsTest {
         Path path = Paths.get(System.getProperty("openapi.snapshot.path", SNAPSHOT_DEFAULT));
         if (!path.toFile().exists()) {
             Assertions.fail("找不到归档快照 " + path.toAbsolutePath()
-                    + "（surefire 工作目录是 backend/，默认相对路径 ../docs/设计/接口契约/openapi.json；"
+                    + "（surefire 工作目录是 backend/，默认相对路径 ../contract/openapi.json；"
                     + "如需覆盖可传 -Dopenapi.snapshot.path=…）");
         }
         return MAPPER.readTree(path.toFile());
